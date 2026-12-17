@@ -22,9 +22,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Install codespell
         run: pip install codespell==2.3.0
       - name: Check code for common misspellings
+        env:
+          CODESPELL_IGNORE: ${{ inputs.codespell-ignore }}
+          CODESPELL_FILES_GLOB: ${{ inputs.codespell-files-glob }}
         run: |
           shopt -s globstar
-          codespell --count --ignore-words=${{ inputs.codespell-ignore }} ${{ inputs.codespell-files-glob }}
+          # CODESPELL_FILES_GLOB is unquoted on purpose: the shell expands the patterns.
+          # shellcheck disable=SC2086
+          codespell --count --ignore-words="${CODESPELL_IGNORE}" ${CODESPELL_FILES_GLOB}
